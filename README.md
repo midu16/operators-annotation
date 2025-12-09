@@ -247,7 +247,102 @@ Operators to annotate: odf-operator local-storage-operator
 
 # ... processing continues ...
 ```
+### Expected output:
 
+```bash
+{
+  "entries": [
+    {
+      "name": "local-storage-operator.v4.21.0-202511071727",
+      "skipRange": "\u003e=4.3.0 \u003c4.21.0-202511071727"
+    }
+  ],
+  "name": "stable",
+  "package": "local-storage-operator",
+  "schema": "olm.channel"
+}
+
+{
+  "image": "registry.redhat.io/openshift4/ose-local-storage-operator-bundle@sha256:95dd79ce99d7b7dc583f1df8bbe0289cb142b2b786ac8062ea816fc733cbc83a",
+  "name": "local-storage-operator.v4.21.0-202511071727",
+  "package": "local-storage-operator",
+  "properties": [
+    {
+      "type": "olm.gvk",
+      "value": {
+        "group": "local.storage.openshift.io",
+        "kind": "LocalVolume",
+        "version": "v1"
+      }
+    },
+    {
+      "type": "olm.gvk",
+      "value": {
+        "group": "local.storage.openshift.io",
+        "kind": "LocalVolumeDiscovery",
+        "version": "v1alpha1"
+      }
+    },
+    {
+      "type": "olm.gvk",
+      "value": {
+        "group": "local.storage.openshift.io",
+        "kind": "LocalVolumeDiscoveryResult",
+        "version": "v1alpha1"
+      }
+    },
+    {
+      "type": "olm.gvk",
+      "value": {
+        "group": "local.storage.openshift.io",
+        "kind": "LocalVolumeSet",
+        "version": "v1alpha1"
+      }
+    },
+    {
+      "type": "olm.maxOpenShiftVersion",
+      "value": "4.22"
+    },
+    {
+      "type": "olm.package",
+      "value": {
+        "packageName": "local-storage-operator",
+        "version": "4.21.0-202511071727"
+      }
+    },
+    {
+      "type": "olm.csv.metadata",
+      "value": {
+        "annotations": {
+          "alm-examples": "[\n  {\n    \"apiVersion\": \"local.storage.openshift.io/v1\",\n    \"kind\": \"LocalVolume\",\n    \"metadata\": {\n      \"name\": \"example\"\n    },\n    \"spec\": {\n      \"nodeSelector\": {\n        \"nodeSelectorTerms\": [\n          {\n            \"matchExpressions\": [\n              {\n                \"key\": \"kubernetes.io/hostname\",\n                \"operator\": \"In\",\n                \"values\": [\n                  \"worker-0\",\n                  \"worker-1\"\n                ]\n              }\n            ]\n          }\n        ]\n      },\n      \"storageClassDevices\": [\n        {\n          \"devicePaths\": [\n            \"/dev/disk/by-id/ata-crucial\"\n          ],\n          \"fsType\": \"ext4\",\n          \"storageClassName\": \"foobar\",\n          \"volumeMode\": \"Filesystem\"\n        }\n      ]\n    }\n  },\n  {\n    \"apiVersion\": \"local.storage.openshift.io/v1alpha1\",\n    \"kind\": \"LocalVolumeSet\",\n    \"metadata\": {\n      \"name\": \"example-localvolumeset\"\n    },\n    \"spec\": {\n      \"deviceInclusionSpec\": {\n        \"deviceMechanicalProperties\": [\n          \"Rotational\",\n          \"NonRotational\"\n        ],\n        \"deviceTypes\": [\n          \"disk\"\n        ],\n        \"maxSize\": \"100G\",\n        \"minSize\": \"10G\"\n      },\n      \"maxDeviceCount\": 10,\n      \"nodeSelector\": {\n        \"nodeSelectorTerms\": [\n          {\n            \"matchExpressions\": [\n              {\n                \"key\": \"kubernetes.io/hostname\",\n                \"operator\": \"In\",\n                \"values\": [\n                  \"worker-0\",\n                  \"worker-1\"\n                ]\n              }\n            ]\n          }\n        ]\n      },\n      \"storageClassName\": \"example-storageclass\",\n      \"volumeMode\": \"Block\"\n    }\n  },\n  {\n    \"apiVersion\": \"local.storage.openshift.io/v1alpha1\",\n    \"kind\": \"LocalVolumeDiscovery\",\n    \"metadata\": {\n      \"name\": \"auto-discover-devices\"\n    },\n    \"spec\": {\n      \"nodeSelector\": {\n        \"nodeSelectorTerms\": [\n          {\n            \"matchExpressions\": [\n              {\n                \"key\": \"kubernetes.io/hostname\",\n                \"operator\": \"In\",\n                \"values\": [\n                  \"worker-0\",\n                  \"worker-1\"\n                ]\n              }\n            ]\n          }\n        ]\n      }\n    }\n  }\n]",
+          "capabilities": "Full Lifecycle",
+          "categories": "Storage",
+          "containerImage": "registry.redhat.io/openshift4/ose-local-storage-rhel9-operator@sha256:08a251705258c200a54c29f1874976b267cc4cccfb0451eb49d293d88b99852e",
+          "createdAt": "2019-08-14T00:00:00Z",
+          "description": "Configure and use local storage volumes.",
+          "features.operators.openshift.io/csi": "false",
+          "features.operators.openshift.io/disconnected": "true",
+          "features.operators.openshift.io/fips-compliant": "true",
+          "features.operators.openshift.io/proxy-aware": "true",
+          "features.operators.openshift.io/tls-profiles": "false",
+          "features.operators.openshift.io/token-auth-aws": "false",
+          "features.operators.openshift.io/token-auth-azure": "false",
+          "features.operators.openshift.io/token-auth-gcp": "false",
+          "olm.properties": "[{\"type\":\"olm.maxOpenShiftVersion\",\"value\":\"4.22\"}]",
+          "olm.skipRange": "\u003e=4.3.0 \u003c4.21.0-202511071727",
+          "operatorframework.io/cluster-monitoring": "true",
+          "operatorframework.io/suggested-namespace": "openshift-local-storage",
+          "operators.openshift.io/infrastructure-features": "[\"disconnected\"]",
+          "operators.openshift.io/prega": "true",                                 # <------added as a diferentiator
+          "operators.openshift.io/valid-subscription": "[\"OpenShift Kubernetes Engine\", \"OpenShift Container Platform\", \"OpenShift Platform Plus\"]",
+          "operators.operatorframework.io/internal-objects": "[\"localvolumediscoveryresults.local.storage.openshift.io\"]",
+          "repository": "https://github.com/openshift/local-storage-operator",
+          "support": "Red Hat",
+          "target.workload.openshift.io/management": "{\"effect\": \"PreferredDuringScheduling\"}"
+        },
+..redacted..
+
+```
 ## Comparison with Bash Version
 
 | Feature | Bash Script | Go Program |
