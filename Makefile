@@ -1,4 +1,4 @@
-.PHONY: all build clean install test lint fmt help
+.PHONY: all build clean install test lint fmt help container-build container-run
 
 # Binary name
 BINARY_NAME=annotate
@@ -113,12 +113,82 @@ run-interactive: build
 	@echo "Running $(BINARY_NAME) in interactive mode..."
 	@./$(BINARY_PATH) -i
 
+# Container parameters
+CONTAINER_ENGINE ?= podman
+CONTAINER_IMAGE ?= annotate-operators
+CONTAINER_TAG ?= latest
+CONTAINER_REGISTRY ?= quay.io/prega
+
+# Default paths for container run
+INDEX_INPUT_DIR ?= ../replacer-operator-index
+OUTPUT_DIR ?= ./output
+
+## container-build: Build the container image
+container-build:
+	@echo "Building container image $(CONTAINER_IMAGE):$(CONTAINER_TAG)..."
+	@$(CONTAINER_ENGINE) build \
+		--build-arg VERSION=$(VERSION) \
+		--build-arg GIT_COMMIT=$(GIT_COMMIT) \
+		--build-arg BUILD_TIME=$(BUILD_TIME) \
+		-t $(CONTAINER_IMAGE):$(CONTAINER_TAG) \
+		-f Containerfile .
+	@echo "Container image built: $(CONTAINER_IMAGE):$(CONTAINER_TAG)"
+
+## container-build-multi: Build multi-arch container image (amd64 + arm64)
+container-build-multi:
+	@echo "Building multi-arch container image..."
+	@$(CONTAINER_ENGINE) manifest create $(CONTAINER_IMAGE):$(CONTAINER_TAG) || true
+	@$(CONTAINER_ENGINE) build \
+		--platform linux/amd64,linux/arm64 \
+		--build-arg VERSION=$(VERSION) \
+		--manifest $(CONTAINER_IMAGE):$(CONTAINER_TAG) \
+		-f Containerfile .
+	@echo "Multi-arch container image built: $(CONTAINER_IMAGE):$(CONTAINER_TAG)"
+
+## container-run: Run the container with mounted volumes (usage: make container-run OPERATORS="odf-operator metallb-operator")
+container-run:
+	@echo "Running $(CONTAINER_IMAGE):$(CONTAINER_TAG)..."
+	@mkdir -p $(OUTPUT_DIR)
+	@$(CONTAINER_ENGINE) run --rm \
+		-v $(shell realpath $(INDEX_INPUT_DIR)):/data/input:Z \
+		-v $(shell realpath $(OUTPUT_DIR)):/data/output:Z \
+		$(CONTAINER_IMAGE):$(CONTAINER_TAG) \
+		-f /data/input/index.json $(OPERATORS)
+
+## container-run-interactive: Run the container in interactive mode
+container-run-interactive:
+	@echo "Running $(CONTAINER_IMAGE):$(CONTAINER_TAG) in interactive mode..."
+	@$(CONTAINER_ENGINE) run --rm -it \
+		-v $(shell realpath $(INDEX_INPUT_DIR)):/data/input:Z \
+		$(CONTAINER_IMAGE):$(CONTAINER_TAG) \
+		-i -f /data/input/index.json
+
+## container-push: Push the container image to registry
+container-push:
+	@echo "Pushing $(CONTAINER_REGISTRY)/$(CONTAINER_IMAGE):$(CONTAINER_TAG)..."
+	@$(CONTAINER_ENGINE) tag $(CONTAINER_IMAGE):$(CONTAINER_TAG) $(CONTAINER_REGISTRY)/$(CONTAINER_IMAGE):$(CONTAINER_TAG)
+	@$(CONTAINER_ENGINE) push $(CONTAINER_REGISTRY)/$(CONTAINER_IMAGE):$(CONTAINER_TAG)
+	@echo "Container image pushed: $(CONTAINER_REGISTRY)/$(CONTAINER_IMAGE):$(CONTAINER_TAG)"
+
 ## help: Show this help message
 help:
 	@echo "Usage: make [target]"
 	@echo ""
 	@echo "Available targets:"
 	@sed -n 's/^##//p' $(MAKEFILE_LIST) | column -t -s ':' | sed -e 's/^/ /'
+	@echo ""
+	@echo "Container Variables:"
+	@echo "  CONTAINER_ENGINE   Container runtime (default: podman)"
+	@echo "  CONTAINER_IMAGE    Image name (default: annotate-operators)"
+	@echo "  CONTAINER_TAG      Image tag (default: latest)"
+	@echo "  INDEX_INPUT_DIR    Path to index.json directory (default: ../replacer-operator-index)"
+	@echo "  OUTPUT_DIR         Output directory (default: ./output)"
+	@echo "  OPERATORS          Space-separated list of operators to annotate"
+	@echo ""
+	@echo "Container Examples:"
+	@echo "  make container-build"
+	@echo "  make container-run OPERATORS='odf-operator metallb-operator'"
+	@echo "  make container-run-interactive"
 
 .DEFAULT_GOAL := help
 

@@ -2,15 +2,6 @@
 
 A native Go application for adding PreGA annotations to operators in OLM index.json files.
 
-## Features
-
-- ✅ **Pure Go** - No external CLI dependencies (jq, sed, awk, etc.)
-- ✅ **Fast** - Efficient streaming processing of large index files
-- ✅ **Safe** - Automatic backup creation and validation
-- ✅ **Interactive** - User-friendly interactive mode
-- ✅ **Scriptable** - Command-line interface for automation
-- ✅ **Detailed Reporting** - Comprehensive summary of all operations
-
 ## Installation
 
 ### From Source

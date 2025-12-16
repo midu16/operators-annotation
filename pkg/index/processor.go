@@ -4,10 +4,8 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
-	"time"
 
 	"github.com/midu16/prega/annotate-operators/internal/validator"
 	"github.com/midu16/prega/annotate-operators/pkg/types"
@@ -21,20 +19,15 @@ const (
 
 // Processor handles index file processing
 type Processor struct {
-	indexPath  string
-	backupPath string
-	stats      *types.Statistics
+	indexPath string
+	stats     *types.Statistics
 }
 
 // NewProcessor creates a new index processor
 func NewProcessor(indexPath string) *Processor {
-	timestamp := time.Now().Format("20060102-150405")
-	backupPath := fmt.Sprintf("%s.backup-%s", indexPath, timestamp)
-	
 	return &Processor{
-		indexPath:  indexPath,
-		backupPath: backupPath,
-		stats:      types.NewStatistics(),
+		indexPath: indexPath,
+		stats:     types.NewStatistics(),
 	}
 }
 
@@ -60,33 +53,6 @@ func (p *Processor) ValidateFile() error {
 	defer file.Close()
 	
 	return nil
-}
-
-// CreateBackup creates a backup of the index file
-func (p *Processor) CreateBackup() error {
-	source, err := os.Open(p.indexPath)
-	if err != nil {
-		return fmt.Errorf("failed to open source file: %w", err)
-	}
-	defer source.Close()
-	
-	destination, err := os.Create(p.backupPath)
-	if err != nil {
-		return fmt.Errorf("failed to create backup file: %w", err)
-	}
-	defer destination.Close()
-	
-	_, err = io.Copy(destination, source)
-	if err != nil {
-		return fmt.Errorf("failed to copy file: %w", err)
-	}
-	
-	return nil
-}
-
-// GetBackupPath returns the backup file path
-func (p *Processor) GetBackupPath() string {
-	return p.backupPath
 }
 
 // readJSONObjects reads JSON objects from a file (handles both NDJSON and pretty-printed JSON)
@@ -374,10 +340,5 @@ func (p *Processor) GetAllPackages() []string {
 		packages = append(packages, name)
 	}
 	return packages
-}
-
-// RestoreBackup restores the index from backup
-func (p *Processor) RestoreBackup() error {
-	return os.Rename(p.backupPath, p.indexPath)
 }
 

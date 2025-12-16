@@ -95,14 +95,6 @@ func runAnnotate(cfg *config.Config, args []string) error {
 	// Create processor
 	processor := index.NewProcessor(cfg.IndexFile)
 
-	// Create backup
-	reporter.LogStep("Creating backup...")
-	if err := processor.CreateBackup(); err != nil {
-		reporter.LogError(fmt.Sprintf("Failed to create backup: %v", err))
-		return err
-	}
-	reporter.LogSuccess(fmt.Sprintf("Backup created: %s", processor.GetBackupPath()))
-
 	// Analyze index
 	reporter.LogStep("Analyzing index...")
 	if err := processor.AnalyzeIndex(); err != nil {
@@ -187,17 +179,12 @@ func runAnnotate(cfg *config.Config, args []string) error {
 	reporter.LogStep("Validating final JSON...")
 	if err := validator.ValidateJSONFile(cfg.IndexFile); err != nil {
 		reporter.LogError("Final JSON validation failed!")
-		reporter.LogInfo("Restoring from backup...")
-		if restoreErr := processor.RestoreBackup(); restoreErr != nil {
-			reporter.LogError(fmt.Sprintf("Failed to restore backup: %v", restoreErr))
-			return fmt.Errorf("validation failed and restore failed: %w", restoreErr)
-		}
 		return fmt.Errorf("JSON validation failed: %w", err)
 	}
 	reporter.LogSuccess("Final JSON validation passed")
 
 	// Print summary
-	rep := reporter.NewReporter(stats, cfg.IndexFile, processor.GetBackupPath())
+	rep := reporter.NewReporter(stats, cfg.IndexFile)
 	if err := rep.PrintSummary(); err != nil {
 		return err
 	}
@@ -215,7 +202,6 @@ The tool adds the following annotation to matching operators:
 
 Features:
   ✓ Validates JSON syntax before and after processing
-  ✓ Creates backup of original file
   ✓ Tracks and reports all changes
   ✓ Comprehensive error handling
   ✓ Detailed summary report

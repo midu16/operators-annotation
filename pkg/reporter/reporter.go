@@ -11,17 +11,15 @@ import (
 
 // Reporter handles output formatting and reporting
 type Reporter struct {
-	stats      *types.Statistics
-	indexPath  string
-	backupPath string
+	stats     *types.Statistics
+	indexPath string
 }
 
 // NewReporter creates a new reporter
-func NewReporter(stats *types.Statistics, indexPath, backupPath string) *Reporter {
+func NewReporter(stats *types.Statistics, indexPath string) *Reporter {
 	return &Reporter{
-		stats:      stats,
-		indexPath:  indexPath,
-		backupPath: backupPath,
+		stats:     stats,
+		indexPath: indexPath,
 	}
 }
 
@@ -99,9 +97,8 @@ func (r *Reporter) PrintSummary() error {
 	r.printPackagesByStatus(types.StatusValidationError, "Operators with Validation Errors")
 	
 	// File information
-	fmt.Println(blue("Output Files:"))
+	fmt.Println(blue("Output File:"))
 	fmt.Printf("  📄 Modified index: %s\n", r.indexPath)
-	fmt.Printf("  💾 Backup created: %s\n", r.backupPath)
 	fmt.Println()
 	
 	fmt.Println(cyan("═══════════════════════════════════════════════════════════════"))
